@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -40,6 +41,10 @@ class FileServer(
 
     companion object {
         const val PORT = 8080
+        // NITRO SPEED: Increased buffer to 64KB for 200+ Mbps throughput
+        private const val NITRO_BUFFER_SIZE = 65536 
+        // Throttle UI updates to 250ms to save CPU power for data transfer
+        private const val UI_UPDATE_THROTTLE_MS = 250L
     }
 
     private val _transferProgress = MutableStateFlow<Map<String, TransferProgress>>(emptyMap())
@@ -92,7 +97,7 @@ class FileServer(
                 try {
                     val appPath = context.packageManager.getApplicationInfo(context.packageName, 0).publicSourceDir
                     val file = File(appPath)
-                    val fis = FileInputStream(file)
+                    val fis = BufferedInputStream(FileInputStream(file), NITRO_BUFFER_SIZE)
                     val response = newFixedLengthResponse(Response.Status.OK, "application/vnd.android.package-archive", fis, file.length())
                     response.addHeader("Content-Disposition", "attachment; filename=\"CatchIt.apk\"")
                     response
@@ -156,7 +161,10 @@ class FileServer(
                         FileInputStream(file)
                     }
 
-                    val progressStream = ProgressInputStream(inputStream, item.size) { bytesRead, total, speed ->
+                    // NITRO SPEED: High-speed buffered stream
+                    val bufferedStream = BufferedInputStream(inputStream, NITRO_BUFFER_SIZE)
+
+                    val progressStream = ProgressInputStream(bufferedStream, item.size) { bytesRead, total, speed ->
                         val currentMap = _transferProgress.value.toMutableMap()
                         currentMap[item.name] = TransferProgress(bytesRead, total, speed)
                         _transferProgress.value = currentMap
@@ -195,6 +203,7 @@ class FileServer(
     ) : InputStream() {
         private var bytesRead = 0L
         private var startTime = System.currentTimeMillis()
+        private var lastUpdateTime = 0L
 
         override fun read(): Int {
             val byte = inputStream.read()
@@ -216,9 +225,13 @@ class FileServer(
 
         private fun updateProgress() {
             val now = System.currentTimeMillis()
-            val durationSec = (now - startTime) / 1000.0
-            val speed = if (durationSec > 0) (bytesRead * 8.0 / (1024 * 1024)) / durationSec else 0.0
-            onProgress(bytesRead, total, speed)
+            // NITRO SPEED: Only update UI every 250ms to save CPU cycles for data throughput
+            if (now - lastUpdateTime >= UI_UPDATE_THROTTLE_MS || bytesRead >= total) {
+                val durationSec = (now - startTime) / 1000.0
+                val speed = if (durationSec > 0) (bytesRead * 8.0 / (1024 * 1024)) / durationSec else 0.0
+                onProgress(bytesRead, total, speed)
+                lastUpdateTime = now
+            }
         }
 
         override fun close() {

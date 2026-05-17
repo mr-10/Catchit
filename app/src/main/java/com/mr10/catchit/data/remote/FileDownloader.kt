@@ -1,6 +1,5 @@
 package com.mr10.catchit.data.remote
 
-import android.content.Context
 import com.mr10.catchit.data.local.TransferEntity
 import com.mr10.catchit.data.repository.TransferRepositoryImpl
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +23,13 @@ class FileDownloader(
     private val client: OkHttpClient,
     private val repository: TransferRepositoryImpl
 ) {
+
+    companion object {
+        // NITRO SPEED: 64KB buffer for 200+ Mbps
+        private const val NITRO_BUFFER_SIZE = 65536
+        // Update UI every 250ms
+        private const val UI_UPDATE_THROTTLE_MS = 250L
+    }
 
     private val _downloadState = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val downloadState: StateFlow<DownloadState> = _downloadState.asStateFlow()
@@ -60,28 +66,31 @@ class FileDownloader(
                 val totalBytes = (body.contentLength().takeIf { it != -1L } ?: 0L) + startByte
                 var bytesDownloaded = startByte
                 val startTime = System.currentTimeMillis()
+                var lastUpdateTime = 0L
                 
                 body.byteStream().use { inputStream ->
                     val raf = RandomAccessFile(destinationFile, "rw")
                     raf.seek(startByte)
                     
-                    val buffer = ByteArray(8192)
+                    val buffer = ByteArray(NITRO_BUFFER_SIZE)
                     var bytesRead: Int
                     while (inputStream.read(buffer).also { bytesRead = it } != -1) {
                         raf.write(buffer, 0, bytesRead)
                         bytesDownloaded += bytesRead
                         
                         val now = System.currentTimeMillis()
-                        val durationSec = (now - startTime) / 1000f
-                        val speedMbps = if (durationSec > 0) ((bytesDownloaded - startByte) / 1024f / 1024f) / durationSec else 0f
-                        
-                        val percentage = if (totalBytes > 0) (bytesDownloaded * 100 / totalBytes).toInt() else 0
-                        _downloadState.value = DownloadState.Progress(percentage, speedMbps)
+                        // NITRO SPEED: Throttled UI updates
+                        if (now - lastUpdateTime >= UI_UPDATE_THROTTLE_MS || bytesDownloaded >= totalBytes) {
+                            val durationSec = (now - startTime) / 1000f
+                            val speedMbps = if (durationSec > 0) ((bytesDownloaded - startByte) * 8.0f / (1024f * 1024f)) / durationSec else 0f
+                            val percentage = if (totalBytes > 0) (bytesDownloaded * 100 / totalBytes).toInt() else 0
+                            _downloadState.value = DownloadState.Progress(percentage, speedMbps)
+                            lastUpdateTime = now
+                        }
                     }
                     raf.close()
                 }
                 
-                // Save to history on success
                 repository.insertTransfer(
                     TransferEntity(
                         fileName = fileName,
