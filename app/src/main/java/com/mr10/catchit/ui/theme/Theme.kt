@@ -16,31 +16,36 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryBlue,
-    secondary = SecondaryOrange,
-    tertiary = TertiaryGreen,
-    background = DarkBackground,
+private val PremiumDarkColorScheme = darkColorScheme(
+    primary = ElectricBlue,
+    secondary = EmeraldGreen,
+    tertiary = ElectricBlueLight,
+    background = DarkBg,
     surface = DarkSurface,
     onPrimary = Color.White,
-    onSecondary = Color.Black,
-    onTertiary = Color.Black
+    onSecondary = Color.White,
+    onTertiary = Color.White,
+    onBackground = DarkText,
+    onSurface = DarkText
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = PrimaryBlue,
-    secondary = SecondaryOrange,
-    tertiary = TertiaryGreen,
-    background = LightBackground,
-    surface = LightSurface,
+private val PremiumLightColorScheme = lightColorScheme(
+    primary = ElectricBlue,
+    secondary = EmeraldGreen,
+    tertiary = ElectricBlueDark,
+    background = SoftWhite,
+    surface = CardWhite,
     onPrimary = Color.White,
     onSecondary = Color.White,
-    onTertiary = Color.Black
+    onTertiary = Color.White,
+    onBackground = TextDark,
+    onSurface = TextDark
 )
 
 @Composable
 fun CatchitTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
@@ -49,8 +54,8 @@ fun CatchitTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        darkTheme -> PremiumDarkColorScheme
+        else -> PremiumLightColorScheme
     }
     val view = LocalView.current
     if (!view.isInEditMode) {

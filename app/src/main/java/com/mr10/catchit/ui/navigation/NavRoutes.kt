@@ -9,6 +9,9 @@ sealed interface NavRoute : NavKey {
     data object Splash : NavRoute
 
     @Serializable
+    data object Onboarding : NavRoute
+
+    @Serializable
     data object Home : NavRoute
 
     @Serializable
@@ -22,6 +25,12 @@ sealed interface NavRoute : NavKey {
 
     @Serializable
     data object History : NavRoute
+
+    @Serializable
+    data object Files : NavRoute
+
+    @Serializable
+    data object Profile : NavRoute
 
     @Serializable
     data object Settings : NavRoute
