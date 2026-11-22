@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="PromptTemplates">
+    <option name="prompts">
+      <list>
+        <PromptTemplate>
+          <option name="enabled" value="true" />
+          <option name="name" value="icon" />
+          <option name="text" value="When I ask you to create or suggest an app icon / launcher icon for my Android project:&#10;&#10;- Never suggest using the default Android ic_launcher as the app logo. It is a placeholder, not a product.&#10;- Always design or describe a custom icon concept that fits the app's purpose and visual identity.&#10;- The icon must work at all required Android sizes: 48x48, 72x72, 96x96, 144x144, 192x192 (mdpi through xxxhdpi).&#10;- Suggest an adaptive icon setup: foreground layer + background layer separately (ic_launcher_foreground, ic_launcher_background) for Android 8.0+.&#10;- The foreground must be centered and must not touch the edges — safe zone is 66% of total canvas.&#10;- Recommend a tool to generate all densities: use Android Asset Studio (romannurik.github.io/AndroidAssets) or Image Asset Studio inside Android Studio.&#10;- If I describe the app concept, generate an SVG icon concept or describe exactly what the icon should look like: shape, color, symbol, style — specific enough that I can recreate it or prompt an image AI with it.&#10;- Never use generic symbols (shield + lock for every security app, rocket for every productivity app). Think about what makes this specific app different.&#10;- Always suggest a background color that matches the app's color palette, not plain white or plain black by default." />
+        </PromptTemplate>
+      </list>
+    </option>
+  </component>
+</project>

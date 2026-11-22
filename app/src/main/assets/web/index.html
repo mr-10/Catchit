@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CatchIt - High-Speed Local File Sharing</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Rounded">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Top Navigation Bar -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-box">
+                    <span>C</span>
+                </div>
+                <div class="brand-text">
+                    <h1 class="brand-name">CatchIt</h1>
+                    <p class="brand-tagline">High-Speed Local File Sharing</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="connection-badge" id="connectionBadge">
+                    <span class="material-icons-rounded icon">smartphone</span>
+                    <span class="device-name" id="connectedDeviceName">Connected to Android (Sender)</span>
+                    <span class="status-dot"></span>
+                </div>
+                <a href="/download-app" class="btn-download-app" title="Download CatchIt Android App">
+                    <span class="material-icons-rounded icon">bolt</span>
+                    <span>Download CatchIt App (Android)</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-grid">
+            <!-- Left Column: Shared Files from Phone -->
+            <section class="card left-panel">
+                <div class="panel-header">
+                    <div class="title-with-icon">
+                        <div class="header-icon-box orange">
+                            <span class="material-icons-rounded">phone_android</span>
+                        </div>
+                        <div>
+                            <h2 class="panel-title">Files Shared from Phone</h2>
+                            <p class="panel-subtitle">Select files from your Android device and download them here.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="category-tabs" id="categoryTabs">
+                    <button class="tab-btn active" data-category="ALL">All Files</button>
+                    <button class="tab-btn" data-category="IMAGES">Images</button>
+                    <button class="tab-btn" data-category="VIDEOS">Videos</button>
+                    <button class="tab-btn" data-category="MUSIC">Music</button>
+                    <button class="tab-btn" data-category="DOCUMENTS">Documents</button>
+                    <button class="tab-btn" data-category="OTHERS">Others</button>
+                </div>
+
+                <!-- Controls Bar (Selection summary & Sort) -->
+                <div class="file-controls-bar">
+                    <div class="selection-info">
+                        <input type="checkbox" id="selectAllCheckbox" class="custom-checkbox">
+                        <label for="selectAllCheckbox" id="selectionCountText">0 files selected • 0 B</label>
+                    </div>
+                    <div class="sort-control">
+                        <label for="sortSelect">Sort:</label>
+                        <select id="sortSelect" class="custom-select">
+                            <option value="NEWEST_FIRST">Newest first</option>
+                            <option value="OLDEST_FIRST">Oldest first</option>
+                            <option value="LARGE_FIRST">Largest first</option>
+                            <option value="SMALL_FIRST">Smallest first</option>
+                            <option value="NAME_AZ">Name A–Z</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- File List Container -->
+                <div class="file-list" id="fileList">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading files from phone...</p>
+                    </div>
+                </div>
+
+                <!-- Download Selected Action -->
+                <div class="panel-footer">
+                    <button class="btn-primary-large full-width" id="downloadSelectedBtn" disabled>
+                        <span class="material-icons-rounded">download</span>
+                        <span id="downloadSelectedText">Download Selected (0)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Send Files to Phone & Transfer Status -->
+            <div class="right-column-stack">
+                <!-- Send Files Card -->
+                <section class="card right-panel">
+                    <div class="panel-header">
+                        <div class="title-with-icon">
+                            <div class="header-icon-box orange">
+                                <span class="material-icons-rounded">upload</span>
+                            </div>
+                            <div>
+                                <h2 class="panel-title">Send Files to Phone</h2>
+                                <p class="panel-subtitle">Upload files from your device to the Android phone.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Drag and Drop Zone -->
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-icon-box">
+                            <span class="material-icons-rounded">cloud_upload</span>
+                        </div>
+                        <h3 class="drop-title">Drag & Drop Files Here</h3>
+                        <p class="drop-subtitle">or click to select files from your device</p>
+                        <input type="file" id="fileInput" multiple style="display: none;">
+                        <button class="btn-primary" id="browseFilesBtn">
+                            <span class="material-icons-rounded">folder_open</span>
+                            <span>Select Files</span>
+                        </button>
+                    </div>
+
+                    <!-- Selected Files List (Staging) -->
+                    <div class="staging-container" id="stagingContainer" style="display: none;">
+                        <div class="staging-header">
+                            <h4 id="selectedFilesCount">Selected Files (0)</h4>
+                            <button class="btn-text-danger" id="clearStagingBtn">Clear All</button>
+                        </div>
+                        <div class="staging-list" id="stagingList"></div>
+                    </div>
+
+                    <!-- Send Button -->
+                    <div class="send-action-area">
+                        <button class="btn-primary-large full-width" id="sendToPhoneBtn" disabled>
+                            <span class="material-icons-rounded">send</span>
+                            <span>Send to Phone</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Transfer Status Card -->
+                <section class="card status-panel">
+                    <div class="panel-header compact">
+                        <div class="title-with-icon">
+                            <span class="material-icons-rounded icon-orange">wifi_tethering</span>
+                            <h3 class="panel-title-small">Transfer Status</h3>
+                        </div>
+                        <button class="btn-link" id="viewAllTransfersBtn">View All</button>
+                    </div>
+
+                    <div class="transfers-list" id="transfersList">
+                        <div class="empty-transfers">
+                            <span class="material-icons-rounded">swap_horiz</span>
+                            <p>No recent file transfers yet.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
